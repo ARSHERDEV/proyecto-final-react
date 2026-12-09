@@ -51,7 +51,7 @@ export default function AdminDashboard({ users, shipments, stats, onDeleteShipme
                     <span className="code-tag">{u.role.toUpperCase()}</span>
                   </td>
                   <td>
-                    {u.motorcycle_model ? `${u.motorcycle_model} (${u.plate_number})` : '—'}
+                    {u.motorcycle_model ? `$ {(Number(u.motorcycle_model) || 0).toLocaleString("es-CO")} ($ {(Number(u.plate_number) || 0).toLocaleString("es-CO")})` : '—'}
                   </td>
                 </tr>
               ))}
@@ -71,7 +71,7 @@ export default function AdminDashboard({ users, shipments, stats, onDeleteShipme
                   <strong style={{ marginLeft: '0.5rem' }}>{s.client_name}</strong>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                  <span className={`status-pill status-${s.status}`}>{s.status.replace('_', ' ')}</span>
+                  <span className={`status-pill status-$ {(Number(s.status) || 0).toLocaleString("es-CO")}`}>{s.status.replace('_', ' ')}</span>
                   <button
                     type="button"
                     className="btn-danger-sm"

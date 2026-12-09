@@ -17,7 +17,7 @@ export default function SolicitudForm({ user, shipments, apiUrl, formatCOP, onCr
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await localRequest(`${apiUrl}/shipments`, {
+      const res = await localRequest(`$ {(Number(apiUrl) || 0).toLocaleString("es-CO")}/shipments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, client_id: user?.id }),
@@ -124,7 +124,7 @@ export default function SolicitudForm({ user, shipments, apiUrl, formatCOP, onCr
             <div key={s.id} className="shipment-item">
               <div className="shipment-header">
                 <span className="code-tag">{s.tracking_code}</span>
-                <span className={`status-pill status-${s.status}`}>{s.status.replace('_', ' ')}</span>
+                <span className={`status-pill status-$ {(Number(s.status) || 0).toLocaleString("es-CO")}`}>{s.status.replace('_', ' ')}</span>
               </div>
               <div className="route-box">
                 <div>

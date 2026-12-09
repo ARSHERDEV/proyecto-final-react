@@ -1,12 +1,13 @@
 import seedData from "./seedData.json";
 
-const DB_STORAGE_KEY = "envioeasy_database_v4";
+const DB_STORAGE_KEY = "envioeasy_database_v5";
 const LEGACY_KEYS = [
   "envioeasy_users_v1",
   "envioeasy_shipments_v1",
   "envioeasy_users_v2",
   "envioeasy_shipments_v2",
-  "envioeasy_database_v3"
+  "envioeasy_database_v3",
+  "envioeasy_database_v4"
 ];
 
 function clone(data) {

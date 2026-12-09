@@ -63,7 +63,7 @@ export function CourierNotificationModal({ user, onRefresh }) {
 
     const checkNewShipments = async () => {
       try {
-        const res = await localRequest(`${API_BASE}/shipments`);
+        const res = await localRequest(`$ {(Number(API_BASE) || 0).toLocaleString("es-CO")}/shipments`);
         if (!res.ok || cancelled) return;
         const data = await res.json();
         const list = Array.isArray(data) ? data : data.shipments || [];
@@ -115,14 +115,14 @@ export function CourierNotificationModal({ user, onRefresh }) {
         repartidor_id: activeUser?.id,
       };
 
-      let res = await localRequest(`${API_BASE}/shipments/${incomingDelivery.id}/accept`, {
+      let res = await localRequest(`$ {(Number(API_BASE) || 0).toLocaleString("es-CO")}/shipments/$ {(Number(incomingDelivery.id) || 0).toLocaleString("es-CO")}/accept`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
-        res = await localRequest(`${API_BASE}/shipments/${incomingDelivery.id}`, {
+        res = await localRequest(`$ {(Number(API_BASE) || 0).toLocaleString("es-CO")}/shipments/$ {(Number(incomingDelivery.id) || 0).toLocaleString("es-CO")}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -142,7 +142,7 @@ export function CourierNotificationModal({ user, onRefresh }) {
 
   if (!isCourier || !incomingDelivery) return null;
 
-  const code = incomingDelivery.code || incomingDelivery.codigo || `EE-${incomingDelivery.id}`;
+  const code = incomingDelivery.code || incomingDelivery.codigo || `EE-$ {(Number(incomingDelivery.id) || 0).toLocaleString("es-CO")}`;
   const origin = incomingDelivery.origin || incomingDelivery.origen || 'Punto de recogida';
   const destination = incomingDelivery.destination || incomingDelivery.destino || 'Punto de entrega';
   const description = incomingDelivery.description || incomingDelivery.descripcion || 'Paquete urbano';
@@ -174,7 +174,7 @@ export function CourierNotificationModal({ user, onRefresh }) {
           </p>
           {totalFare > 0 && (
             <p className="courier-toast-pay">
-              <strong>Tu ganancia (85%):</strong> ${courierPay.toLocaleString('es-CO')}
+              <strong>Tu ganancia (85%):</strong> ${(Number(courierPay) || 0).toLocaleString('es-CO')}
             </p>
           )}
         </div>

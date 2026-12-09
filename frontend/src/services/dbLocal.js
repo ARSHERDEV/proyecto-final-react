@@ -12,15 +12,33 @@ function toSafeNumber(val, fallback = 0) {
 
 function normalizeShipmentNumbers(s) {
   const price = toSafeNumber(
-    s.price ?? s.precio ?? s.tarifa ?? s.tariff ?? s.valor ?? s.cost ?? s.costo ?? s.total ?? s.amount ?? s.monto,
+    s.price ??
+      s.precio ??
+      s.tarifa ??
+      s.tariff ??
+      s.valor ??
+      s.valor_envio ??
+      s.valor_total ??
+      s.cost ??
+      s.costo ??
+      s.total ??
+      s.amount ??
+      s.monto ??
+      s.monto_total,
     10000
   );
   const courierEarnings = toSafeNumber(
-    s.courier_earnings ?? s.ganancia ?? s.ganancias ?? s.repartidor_earnings,
+    s.courier_earnings ??
+      s.ganancia ??
+      s.ganancias ??
+      s.ganancia_repartidor ??
+      s.ganancia_neta ??
+      s.pago_repartidor ??
+      s.repartidor_earnings,
     Math.round(price * 0.85)
   );
   const platformFee = toSafeNumber(
-    s.platform_fee ?? s.comision,
+    s.platform_fee ?? s.comision ?? s.comision_plataforma,
     Math.max(0, price - courierEarnings)
   );
   const distance = toSafeNumber(
@@ -28,26 +46,40 @@ function normalizeShipmentNumbers(s) {
     5.0
   );
   const weight = toSafeNumber(s.weight_kg ?? s.peso, 1.5);
-  const minutes = toSafeNumber(s.estimated_minutes ?? s.tiempo_estimado, Math.max(10, Math.round(distance * 3)));
+  const minutes = toSafeNumber(
+    s.estimated_minutes ?? s.tiempo_estimado,
+    Math.max(10, Math.round(distance * 3))
+  );
+
+  const status = s.status || s.estado || "pendiente";
 
   return {
     ...s,
+    status,
+    estado: status,
     price,
     precio: price,
     tarifa: price,
     tariff: price,
     valor: price,
+    valor_envio: price,
+    valor_total: price,
     cost: price,
     costo: price,
     total: price,
     amount: price,
     monto: price,
+    monto_total: price,
     courier_earnings: courierEarnings,
     ganancia: courierEarnings,
     ganancias: courierEarnings,
+    ganancia_repartidor: courierEarnings,
+    ganancia_neta: courierEarnings,
+    pago_repartidor: courierEarnings,
     repartidor_earnings: courierEarnings,
     platform_fee: platformFee,
     comision: platformFee,
+    comision_plataforma: platformFee,
     distance_km: distance,
     distancia: distance,
     distancia_km: distance,
@@ -99,18 +131,92 @@ function enrichShipments(shipments, users) {
     .sort((a, b) => Number(b.id) - Number(a.id))
     .map((raw) => {
       const s = normalizeShipmentNumbers(raw);
-      const client = byId.get(String(s.client_id ?? s.user_id ?? ""));
-      const courier = byId.get(String(s.courier_id ?? s.repartidor_id ?? ""));
-      const clientName = s.client_name || client?.name || client?.username || "Cliente";
-      const courierName = s.courier_name || courier?.name || courier?.username || null;
+      const clientId = s.client_id ?? s.cliente_id ?? s.user_id ?? null;
+      const courierId = s.courier_id ?? s.repartidor_id ?? null;
+      const client = byId.get(String(clientId ?? ""));
+      const courier = byId.get(String(courierId ?? ""));
+      const clientName = s.client_name || s.cliente_nombre || client?.name || client?.username || "Cliente";
+      const courierName = s.courier_name || s.repartidor_name || courier?.name || courier?.username || null;
       return {
         ...s,
+        client_id: clientId,
+        cliente_id: clientId,
+        user_id: clientId,
+        courier_id: courierId,
+        repartidor_id: courierId,
         client_name: clientName,
+        cliente_nombre: clientName,
         user_name: clientName,
         courier_name: courierName,
         repartidor_name: courierName
       };
     });
+}
+
+function buildAllMetrics(shipments, users, currentUser = null) {
+  const delivered = shipments.filter((s) => ["entregado", "completado", "delivered"].includes(String(s.status).toLowerCase()));
+  const active = shipments.filter((s) => ["en_camino", "en_ruta", "aceptado", "in_progress"].includes(String(s.status).toLowerCase()));
+  const pending = shipments.filter((s) => ["pendiente", "disponible", "pending"].includes(String(s.status).toLowerCase()));
+
+  const userId = currentUser?.id ? String(currentUser.id) : null;
+  const myDelivered = userId
+    ? delivered.filter((s) => String(s.courier_id) === userId || String(s.client_id) === userId)
+    : delivered;
+  const myActive = userId
+    ? active.filter((s) => String(s.courier_id) === userId || String(s.client_id) === userId)
+    : active;
+
+  const effectiveDelivered = myDelivered.length > 0 ? myDelivered : delivered;
+  const effectiveActive = myActive.length > 0 ? myActive : active;
+
+  const totalRevenue = shipments.reduce((acc, s) => acc + toSafeNumber(s.price, 0), 0);
+  const deliveredCourierEarnings = effectiveDelivered.reduce(
+    (acc, s) => acc + toSafeNumber(s.courier_earnings, Math.round(toSafeNumber(s.price, 0) * 0.85)),
+    0
+  );
+  const allCourierEarnings = shipments.reduce(
+    (acc, s) => acc + toSafeNumber(s.courier_earnings, Math.round(toSafeNumber(s.price, 0) * 0.85)),
+    0
+  );
+  const platformRevenue = Math.max(0, totalRevenue - allCourierEarnings);
+
+  return {
+    totalUsers: users.length,
+    total_usuarios: users.length,
+    totalShipments: shipments.length,
+    total_envios: shipments.length,
+    total_pedidos: shipments.length,
+    pendingShipments: pending.length,
+    pendientes: pending.length,
+    disponibles: pending.length,
+    pedidos_disponibles: pending.length,
+    availableShipments: pending.length,
+    activeShipments: effectiveActive.length,
+    en_camino: effectiveActive.length,
+    en_ruta: effectiveActive.length,
+    en_ruta_activa: effectiveActive.length,
+    activos: effectiveActive.length,
+    activas: effectiveActive.length,
+    deliveredShipments: effectiveDelivered.length,
+    entregados: effectiveDelivered.length,
+    entregadas: effectiveDelivered.length,
+    entregas_completadas: effectiveDelivered.length,
+    completados: effectiveDelivered.length,
+    completadas: effectiveDelivered.length,
+    totalRevenue,
+    ingresos: totalRevenue,
+    ingresos_totales: totalRevenue,
+    total_gastado: totalRevenue,
+    gasto_total: totalRevenue,
+    totalCourierEarnings: deliveredCourierEarnings,
+    ganancias: deliveredCourierEarnings,
+    ganancias_acumuladas: deliveredCourierEarnings,
+    ganancias_repartidor: deliveredCourierEarnings,
+    ganancias_repartidores: allCourierEarnings,
+    platformRevenue,
+    ganancias_plataforma: platformRevenue,
+    comision_plataforma: platformRevenue
+  };
 }
 
 function makeLocalResponse(data, status = 200) {
@@ -126,16 +232,21 @@ function makeLocalResponse(data, status = 200) {
 
 function sanitizeUser(user) {
   const { password, altPasswords, ...safeUser } = user;
+  const bal = toSafeNumber(safeUser.balance ?? safeUser.saldo, 0);
+  const earn = toSafeNumber(safeUser.earnings ?? safeUser.ganancias ?? safeUser.ganancias_acumuladas, 0);
+  const deliv = toSafeNumber(safeUser.deliveries ?? safeUser.entregas ?? safeUser.entregas_completadas, 0);
   return {
     ...safeUser,
-    balance: toSafeNumber(safeUser.balance ?? safeUser.saldo, 0),
-    saldo: toSafeNumber(safeUser.saldo ?? safeUser.balance, 0),
-    earnings: toSafeNumber(safeUser.earnings ?? safeUser.ganancias, 0),
-    ganancias: toSafeNumber(safeUser.ganancias ?? safeUser.earnings, 0),
+    balance: bal,
+    saldo: bal,
+    earnings: earn,
+    ganancias: earn,
+    ganancias_acumuladas: earn,
     rating: toSafeNumber(safeUser.rating ?? safeUser.calificacion, 5.0),
     calificacion: toSafeNumber(safeUser.calificacion ?? safeUser.rating, 5.0),
-    deliveries: toSafeNumber(safeUser.deliveries ?? safeUser.entregas, 0),
-    entregas: toSafeNumber(safeUser.entregas ?? safeUser.deliveries, 0)
+    deliveries: deliv,
+    entregas: deliv,
+    entregas_completadas: deliv
   };
 }
 
@@ -168,7 +279,7 @@ export async function localRequest(input, init = {}) {
 
   const currentUser = getUserFromHeaders(init.headers);
 
-  // 1. LOGIN (contraseña "1234" para todos los usuarios)
+  // 1. LOGIN (contraseña "1234" para todos)
   if (
     (route === "/auth/login" ||
       route === "/login" ||
@@ -230,7 +341,7 @@ export async function localRequest(input, init = {}) {
     );
   }
 
-  // 2. REGISTRO DE NUEVO USUARIO
+  // 2. REGISTRO DE USUARIO
   if (
     (route === "/auth/register" ||
       route === "/register" ||
@@ -265,7 +376,6 @@ export async function localRequest(input, init = {}) {
       usuario: username,
       email: email || `${username.toLowerCase()}@envioeasy.com`,
       password,
-      altPasswords: [password],
       role,
       rol: role,
       phone: body.phone || body.telefono || "3000000000",
@@ -276,10 +386,12 @@ export async function localRequest(input, init = {}) {
       saldo: 0,
       earnings: 0,
       ganancias: 0,
+      ganancias_acumuladas: 0,
       rating: 5.0,
       calificacion: 5.0,
       deliveries: 0,
       entregas: 0,
+      entregas_completadas: 0,
       active: true,
       created_at: new Date().toISOString()
     };
@@ -304,7 +416,9 @@ export async function localRequest(input, init = {}) {
     method === "GET"
   ) {
     if (!currentUser) return makeLocalResponse({ error: "No autenticado" }, 401);
-    return makeLocalResponse({ user: currentUser, usuario: currentUser, ...currentUser }, 200);
+    const fullUser = db.getTable("users").find((u) => Number(u.id) === Number(currentUser.id)) || currentUser;
+    const safe = sanitizeUser(fullUser);
+    return makeLocalResponse({ user: safe, usuario: safe, ...safe }, 200);
   }
 
   // 4. LISTADO DE USUARIOS
@@ -312,25 +426,29 @@ export async function localRequest(input, init = {}) {
     return makeLocalResponse(db.getTable("users").map(sanitizeUser), 200);
   }
 
-  // 5. LISTAR ENVÍOS
+  // 5. LISTAR ENVÍOS (cualquier variante de ruta GET)
   if (
+    method === "GET" &&
     (route === "/shipments" ||
       route === "/envios" ||
       route === "/orders" ||
-      route === "/shipments/my" ||
-      route === "/mis-envios" ||
-      route === "/shipments/available" ||
-      route === "/disponibles") &&
-    method === "GET"
+      route.startsWith("/shipments/") ||
+      route.startsWith("/envios/") ||
+      route.startsWith("/orders/")) &&
+    !/^\/(?:shipments|envios|orders)\/\d+$/.test(route) &&
+    !route.includes("stats") &&
+    !route.includes("dashboard") &&
+    !route.includes("resumen") &&
+    !route.includes("metricas")
   ) {
     let list = enrichShipments(db.getTable("shipments"), db.getTable("users"));
-    if (route.includes("available") || route.includes("disponibles")) {
+    if (route.includes("available") || route.includes("disponibles") || route.includes("pendientes")) {
       list = list.filter((s) => s.status === "pendiente");
     }
     return makeLocalResponse(list, 200);
   }
 
-  // 6. CREAR ENVÍO (siempre con valores numéricos limpios, cero NaN)
+  // 6. CREAR ENVÍO
   if ((route === "/shipments" || route === "/envios" || route === "/orders") && method === "POST") {
     const shipments = db.getTable("shipments");
     const nextId = shipments.reduce((max, s) => Math.max(max, Number(s.id) || 100), 100) + 1;
@@ -340,11 +458,19 @@ export async function localRequest(input, init = {}) {
     );
     const calculatedPrice = Math.max(7500, Math.round(7500 + distance * 1100));
     const price = toSafeNumber(
-      body.price ?? body.precio ?? body.tarifa ?? body.tariff ?? body.valor ?? body.cost ?? body.costo ?? body.total,
+      body.price ??
+        body.precio ??
+        body.tarifa ??
+        body.tariff ??
+        body.valor ??
+        body.valor_envio ??
+        body.cost ??
+        body.costo ??
+        body.total,
       calculatedPrice
     );
     const courierEarnings = toSafeNumber(
-      body.courier_earnings ?? body.ganancia ?? body.ganancias,
+      body.courier_earnings ?? body.ganancia ?? body.ganancias ?? body.ganancia_repartidor,
       Math.round(price * 0.85)
     );
 
@@ -353,13 +479,15 @@ export async function localRequest(input, init = {}) {
     const pkgDesc = body.package_description || body.description || body.paquete || "Paquete estándar";
     const recipientName = body.recipient_name || body.destinatario || "Destinatario";
     const recipientPhone = body.recipient_phone || body.telefono || "3000000000";
+    const clientId = body.client_id || body.cliente_id || currentUser?.id || 2;
 
     const newShipment = normalizeShipmentNumbers({
       id: nextId,
       tracking_code: `EE-${nextId}`,
       codigo: `EE-${nextId}`,
-      client_id: body.client_id || currentUser?.id || 2,
-      user_id: body.client_id || currentUser?.id || 2,
+      client_id: clientId,
+      cliente_id: clientId,
+      user_id: clientId,
       courier_id: null,
       repartidor_id: null,
       origin,
@@ -393,13 +521,13 @@ export async function localRequest(input, init = {}) {
     const idx = shipments.findIndex((s) => Number(s.id) === targetId);
     if (idx === -1) return makeLocalResponse({ error: "Envío no encontrado" }, 404);
 
-    const courierId = body.courier_id || currentUser?.id || 3;
+    const courierId = body.courier_id || body.repartidor_id || currentUser?.id || 3;
     shipments[idx] = normalizeShipmentNumbers({
       ...shipments[idx],
       courier_id: courierId,
       repartidor_id: courierId,
-      status: body.status || "en_camino",
-      estado: body.status || "en_camino",
+      status: body.status || body.estado || "en_camino",
+      estado: body.status || body.estado || "en_camino",
       accepted_at: new Date().toISOString()
     });
     db.setTable("shipments", shipments);
@@ -441,44 +569,28 @@ export async function localRequest(input, init = {}) {
     }
   }
 
-  // 9. TARIFAS Y ESTADÍSTICAS
+  // 9. TARIFAS
   if (route.includes("tariff") || route.includes("tarifa")) {
     return makeLocalResponse(db.getTable("tariffs"), 200);
   }
 
-  if (route.includes("stats") || route.includes("dashboard")) {
-    const users = db.getTable("users");
-    const shipments = enrichShipments(db.getTable("shipments"), users);
-    const totalRevenue = shipments.reduce((acc, s) => acc + toSafeNumber(s.price, 0), 0);
-    const totalCourierEarnings = shipments.reduce(
-      (acc, s) => acc + toSafeNumber(s.courier_earnings, 0),
-      0
-    );
-    const platformRevenue = Math.max(0, totalRevenue - totalCourierEarnings);
+  // 10. ESTADÍSTICAS, RESÚMENES Y CUALQUIER OTRA RUTA DE PERFIL (nunca devuelve campos vacíos ni NaN)
+  const users = db.getTable("users");
+  const shipments = enrichShipments(db.getTable("shipments"), users);
+  const metrics = buildAllMetrics(shipments, users, currentUser);
 
-    return makeLocalResponse(
-      {
-        totalUsers: users.length,
-        total_usuarios: users.length,
-        totalShipments: shipments.length,
-        total_envios: shipments.length,
-        pendingShipments: shipments.filter((s) => s.status === "pendiente").length,
-        pendientes: shipments.filter((s) => s.status === "pendiente").length,
-        activeShipments: shipments.filter((s) => s.status === "en_camino").length,
-        en_camino: shipments.filter((s) => s.status === "en_camino").length,
-        deliveredShipments: shipments.filter((s) => s.status === "entregado").length,
-        entregados: shipments.filter((s) => s.status === "entregado").length,
-        totalRevenue,
-        ingresos: totalRevenue,
-        ingresos_totales: totalRevenue,
-        totalCourierEarnings,
-        ganancias_repartidores: totalCourierEarnings,
-        platformRevenue,
-        ganancias_plataforma: platformRevenue
-      },
-      200
-    );
-  }
-
-  return makeLocalResponse({ ok: true }, 200);
+  return makeLocalResponse(
+    {
+      ok: true,
+      ...metrics,
+      stats: metrics,
+      resumen: metrics,
+      metricas: metrics,
+      shipments,
+      envios: shipments,
+      users: users.map(sanitizeUser),
+      usuarios: users.map(sanitizeUser)
+    },
+    200
+  );
 }

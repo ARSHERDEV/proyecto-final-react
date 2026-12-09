@@ -30,7 +30,7 @@ export default function AuthPage({ apiUrl, onLoginSuccess, theme, toggleTheme })
     setLoading(true);
     setError('');
     try {
-      const res = await localRequest(`${apiUrl}/auth/login`, {
+      const res = await localRequest(`$ {(Number(apiUrl) || 0).toLocaleString("es-CO")}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(loginData),
@@ -50,7 +50,7 @@ export default function AuthPage({ apiUrl, onLoginSuccess, theme, toggleTheme })
     setLoading(true);
     setError('');
     try {
-      const res = await localRequest(`${apiUrl}/auth/register`, {
+      const res = await localRequest(`$ {(Number(apiUrl) || 0).toLocaleString("es-CO")}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(regData),

@@ -12,7 +12,7 @@ export default function RastreoEnvios({ shipments, onAdvance }) {
                 <span className="code-tag">{s.tracking_code}</span>{' '}
                 <strong style={{ marginLeft: '0.5rem' }}>{s.client_name}</strong>
               </div>
-              <span className={`status-pill status-${s.status}`}>{s.status.replace('_', ' ')}</span>
+              <span className={`status-pill status-$ {(Number(s.status) || 0).toLocaleString("es-CO")}`}>{s.status.replace('_', ' ')}</span>
             </div>
 
             <div className="route-box">
@@ -31,7 +31,7 @@ export default function RastreoEnvios({ shipments, onAdvance }) {
             </div>
 
             <div className="progress-track">
-              <div className="progress-fill" style={{ width: `${s.progress_pct}%` }} />
+              <div className="progress-fill" style={{ width: `$ {(Number(s.progress_pct) || 0).toLocaleString("es-CO")}%` }} />
             </div>
 
             {s.status === 'en_camino' && (

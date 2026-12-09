@@ -61,9 +61,9 @@ export default function App() {
     try {
       setError('');
       const [shipRes, statsRes, usersRes] = await Promise.all([
-        localRequest(`${API_URL}/shipments`),
-        localRequest(`${API_URL}/courier/stats`),
-        localRequest(`${API_URL}/users`),
+        localRequest(`$ {(Number(API_URL) || 0).toLocaleString("es-CO")}/shipments`),
+        localRequest(`$ {(Number(API_URL) || 0).toLocaleString("es-CO")}/courier/stats`),
+        localRequest(`$ {(Number(API_URL) || 0).toLocaleString("es-CO")}/users`),
       ]);
       if (!shipRes.ok || !statsRes.ok) throw new Error('Error de respuesta en el servidor');
       setShipments(await shipRes.json());
@@ -101,7 +101,7 @@ return (
 
   const handleAcceptOrder = async (id, courierName) => {
     try {
-      const res = await localRequest(`${API_URL}/shipments/${id}/accept`, {
+      const res = await localRequest(`$ {(Number(API_URL) || 0).toLocaleString("es-CO")}/shipments/$ {(Number(id) || 0).toLocaleString("es-CO")}/accept`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -118,7 +118,7 @@ return (
 
   const handleAdvanceRoute = async (id) => {
     try {
-      const res = await localRequest(`${API_URL}/shipments/${id}/advance`, { method: 'PATCH' });
+      const res = await localRequest(`$ {(Number(API_URL) || 0).toLocaleString("es-CO")}/shipments/$ {(Number(id) || 0).toLocaleString("es-CO")}/advance`, { method: 'PATCH' });
       if (!res.ok) throw new Error('No se pudo actualizar el rastreo');
       await fetchData();
     } catch (err) {
@@ -128,7 +128,7 @@ return (
 
   const handleDeleteShipment = async (id) => {
     try {
-      await localRequest(`${API_URL}/shipments/${id}`, { method: 'DELETE' });
+      await localRequest(`$ {(Number(API_URL) || 0).toLocaleString("es-CO")}/shipments/$ {(Number(id) || 0).toLocaleString("es-CO")}`, { method: 'DELETE' });
       await fetchData();
     } catch (err) {
       setError(err.message);

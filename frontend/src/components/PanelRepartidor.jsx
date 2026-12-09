@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function PanelRepartidor({ user, shipments, stats, onAccept, onAdvance, formatCOP }) {
   const courierLabel = user?.motorcycle_model
-    ? `${user.full_name} (Moto ${user.motorcycle_model} • ${user.plate_number})`
+    ? `$ {(Number(user.full_name) || 0).toLocaleString("es-CO")} (Moto $ {(Number(user.motorcycle_model) || 0).toLocaleString("es-CO")} • $ {(Number(user.plate_number) || 0).toLocaleString("es-CO")})`
     : `${user?.full_name || 'Carlos Mendoza'} (Moto AKT NKD 125)`;
 
   return (
@@ -18,7 +18,7 @@ export default function PanelRepartidor({ user, shipments, stats, onAccept, onAd
         </div>
         <div className="stat-card">
           <span>En Ruta Activa</span>
-          <h3>{stats.active_deliveries}</h3>
+          <h3>{(stats.active_deliveries ?? 0)}</h3>
         </div>
         <div className="stat-card">
           <span>Pedidos Disponibles</span>
@@ -38,7 +38,7 @@ export default function PanelRepartidor({ user, shipments, stats, onAccept, onAd
                     Ganancia: {formatCOP(s.courier_earnings)}
                   </strong>
                 </div>
-                <span className={`status-pill status-${s.status}`}>{s.status.replace('_', ' ')}</span>
+                <span className={`status-pill status-$ {(Number(s.status) || 0).toLocaleString("es-CO")}`}>{s.status.replace('_', ' ')}</span>
               </div>
 
               <div className="route-box">
