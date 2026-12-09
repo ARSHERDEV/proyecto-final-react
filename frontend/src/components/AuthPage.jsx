@@ -1,3 +1,4 @@
+import { localRequest } from "../services/dbLocal.js";
 import React, { useState } from 'react';
 
 export default function AuthPage({ apiUrl, onLoginSuccess, theme, toggleTheme }) {
@@ -29,7 +30,7 @@ export default function AuthPage({ apiUrl, onLoginSuccess, theme, toggleTheme })
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`${apiUrl}/auth/login`, {
+      const res = await localRequest(`${apiUrl}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(loginData),
@@ -49,7 +50,7 @@ export default function AuthPage({ apiUrl, onLoginSuccess, theme, toggleTheme })
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`${apiUrl}/auth/register`, {
+      const res = await localRequest(`${apiUrl}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(regData),

@@ -1,3 +1,4 @@
+import { localRequest } from "../services/dbLocal.js";
 import React, { useState } from 'react';
 
 export default function SolicitudForm({ user, shipments, apiUrl, formatCOP, onCreated, onError }) {
@@ -16,7 +17,7 @@ export default function SolicitudForm({ user, shipments, apiUrl, formatCOP, onCr
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch(`${apiUrl}/shipments`, {
+      const res = await localRequest(`${apiUrl}/shipments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, client_id: user?.id }),

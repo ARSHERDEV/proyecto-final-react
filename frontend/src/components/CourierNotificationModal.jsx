@@ -1,3 +1,4 @@
+import { localRequest } from "../services/dbLocal.js";
 import React, { useState, useEffect, useRef } from 'react';
 
 const API_BASE = `${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:4000' : '')}/api`;
@@ -62,7 +63,7 @@ export function CourierNotificationModal({ user, onRefresh }) {
 
     const checkNewShipments = async () => {
       try {
-        const res = await fetch(`${API_BASE}/shipments`);
+        const res = await localRequest(`${API_BASE}/shipments`);
         if (!res.ok || cancelled) return;
         const data = await res.json();
         const list = Array.isArray(data) ? data : data.shipments || [];
@@ -114,14 +115,14 @@ export function CourierNotificationModal({ user, onRefresh }) {
         repartidor_id: activeUser?.id,
       };
 
-      let res = await fetch(`${API_BASE}/shipments/${incomingDelivery.id}/accept`, {
+      let res = await localRequest(`${API_BASE}/shipments/${incomingDelivery.id}/accept`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
-        res = await fetch(`${API_BASE}/shipments/${incomingDelivery.id}`, {
+        res = await localRequest(`${API_BASE}/shipments/${incomingDelivery.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),

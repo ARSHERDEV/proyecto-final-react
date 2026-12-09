@@ -1,3 +1,4 @@
+import { localRequest } from "./services/dbLocal.js";
 import React, { useEffect, useState, useRef } from 'react';
 import AuthPage from './components/AuthPage.jsx';
 import Navbar from './components/Navbar.jsx';
@@ -60,9 +61,9 @@ export default function App() {
     try {
       setError('');
       const [shipRes, statsRes, usersRes] = await Promise.all([
-        fetch(`${API_URL}/shipments`),
-        fetch(`${API_URL}/courier/stats`),
-        fetch(`${API_URL}/users`),
+        localRequest(`${API_URL}/shipments`),
+        localRequest(`${API_URL}/courier/stats`),
+        localRequest(`${API_URL}/users`),
       ]);
       if (!shipRes.ok || !statsRes.ok) throw new Error('Error de respuesta en el servidor');
       setShipments(await shipRes.json());
@@ -100,7 +101,7 @@ return (
 
   const handleAcceptOrder = async (id, courierName) => {
     try {
-      const res = await fetch(`${API_URL}/shipments/${id}/accept`, {
+      const res = await localRequest(`${API_URL}/shipments/${id}/accept`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -117,7 +118,7 @@ return (
 
   const handleAdvanceRoute = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/shipments/${id}/advance`, { method: 'PATCH' });
+      const res = await localRequest(`${API_URL}/shipments/${id}/advance`, { method: 'PATCH' });
       if (!res.ok) throw new Error('No se pudo actualizar el rastreo');
       await fetchData();
     } catch (err) {
@@ -127,7 +128,7 @@ return (
 
   const handleDeleteShipment = async (id) => {
     try {
-      await fetch(`${API_URL}/shipments/${id}`, { method: 'DELETE' });
+      await localRequest(`${API_URL}/shipments/${id}`, { method: 'DELETE' });
       await fetchData();
     } catch (err) {
       setError(err.message);
