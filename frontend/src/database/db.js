@@ -1,11 +1,12 @@
 import seedData from "./seedData.json";
 
-const DB_STORAGE_KEY = "envioeasy_database_v3";
+const DB_STORAGE_KEY = "envioeasy_database_v4";
 const LEGACY_KEYS = [
   "envioeasy_users_v1",
   "envioeasy_shipments_v1",
   "envioeasy_users_v2",
-  "envioeasy_shipments_v2"
+  "envioeasy_shipments_v2",
+  "envioeasy_database_v3"
 ];
 
 function clone(data) {
@@ -14,7 +15,6 @@ function clone(data) {
 
 function initDatabase() {
   try {
-    // Limpiar claves antiguas para evitar conflictos de contraseñas cacheadas
     for (const oldKey of LEGACY_KEYS) {
       localStorage.removeItem(oldKey);
     }
@@ -70,7 +70,6 @@ export const db = {
   }
 };
 
-// Exponer en consola del navegador para inspección o reinicio rápido
 if (typeof window !== "undefined") {
   window.envioeasyDB = db;
 }

@@ -296,7 +296,7 @@ export default function AuthPage({ apiUrl, onLoginSuccess, theme, toggleTheme })
                   <input
                     type="tel"
                     required
-                    placeholder="Ej: 3001234567"
+                    placeholder="Ej: 30012347"
                     value={regData.phone}
                     onChange={(e) => setRegData({ ...regData, phone: e.target.value })}
                   />
