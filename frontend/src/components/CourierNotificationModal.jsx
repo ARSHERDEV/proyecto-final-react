@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-const API_BASE = 'http://localhost:4000/api';
+const API_BASE = `${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:4000' : '')}/api`;
 
 function getLoggedUser(propUser) {
   if (propUser && (propUser.role || propUser.rol)) return propUser;

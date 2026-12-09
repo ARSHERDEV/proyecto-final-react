@@ -275,7 +275,11 @@ app.get('/api/courier/stats', async (_req, res) => {
 });
 
 initializeDatabase().then(() => {
+if (!process.env.VERCEL) {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`🏍️  Servidor EnvíoEasy corriendo en http://localhost:${PORT}`);
   });
+}
 });
+
+module.exports = app;

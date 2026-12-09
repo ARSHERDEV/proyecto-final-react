@@ -1,10 +1,11 @@
+const { LocalPool } = require("../localDb.js");
 const path = require('path');
 const { Pool } = require('pg');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
-const pool = new Pool({
+const pool = (process.env.USE_SQL === "true" && process.env.DATABASE_URL ? new Pool({
   host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT) || 5432,
+  port: Number(process.env.DB_PORT) : new LocalPool()) || 5432,
   user: process.env.DB_USER || 'postgres',
   password: String(process.env.DB_PASSWORD || '1234'),
   database: process.env.DB_NAME || 'Envioeasy_db',

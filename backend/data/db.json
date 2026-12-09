@@ -1,0 +1,67 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Administrador EnvíoEasy",
+      "username": "admin",
+      "email": "admin@envioeasy.com",
+      "password": "123456",
+      "role": "admin",
+      "phone": "3001112233",
+      "created_at": "2026-12-09T19:41:02.656Z"
+    },
+    {
+      "id": 2,
+      "name": "Comercio El Poblado",
+      "username": "cliente",
+      "email": "cliente@envioeasy.com",
+      "password": "123456",
+      "role": "cliente",
+      "phone": "3004445566",
+      "created_at": "2026-12-09T19:41:02.657Z"
+    },
+    {
+      "id": 3,
+      "name": "Carlos Restrepo (Moto)",
+      "username": "repartidor",
+      "email": "repartidor@envioeasy.com",
+      "password": "123456",
+      "role": "repartidor",
+      "phone": "3007778899",
+      "vehicle": "Yamaha FZ 2.0 - ABC12D",
+      "created_at": "2026-12-09T19:41:02.657Z"
+    }
+  ],
+  "shipments": [
+    {
+      "id": 1,
+      "client_id": 2,
+      "courier_id": null,
+      "origin": "Parque Lleras, El Poblado, Medellín",
+      "destination": "Parque Principal de Itagüí, Itagüí",
+      "package_description": "Caja mediana con accesorios electrónicos",
+      "recipient_name": "Laura Gómez",
+      "recipient_phone": "3112223344",
+      "distance_km": 8.4,
+      "price": 12500,
+      "courier_earnings": 10625,
+      "status": "pendiente",
+      "created_at": "2026-12-09T19:41:02.657Z"
+    },
+    {
+      "id": 2,
+      "client_id": 2,
+      "courier_id": 3,
+      "origin": "Centro Comercial Viva Envigado",
+      "destination": "Estación Industriales, Medellín",
+      "package_description": "Sobre sellado con documentos urgentes",
+      "recipient_name": "Andrés Mejía",
+      "recipient_phone": "3125556677",
+      "distance_km": 5.2,
+      "price": 9000,
+      "courier_earnings": 7650,
+      "status": "en_camino",
+      "created_at": "2026-12-09T18:41:02.657Z"
+    }
+  ]
+}
