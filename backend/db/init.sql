@@ -1,0 +1,38 @@
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  full_name VARCHAR(100) NOT NULL,
+  username VARCHAR(60) UNIQUE,
+  email VARCHAR(120) UNIQUE NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  password VARCHAR(120) NOT NULL DEFAULT '1234',
+  role VARCHAR(20) NOT NULL CHECK (role IN ('admin', 'cliente', 'comercio', 'repartidor')),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS couriers (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  motorcycle_model VARCHAR(80) NOT NULL,
+  plate_number VARCHAR(15) UNIQUE NOT NULL,
+  is_available BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS shipments (
+  id SERIAL PRIMARY KEY,
+  tracking_code VARCHAR(20) UNIQUE NOT NULL,
+  client_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  courier_id INTEGER REFERENCES couriers(id) ON DELETE SET NULL,
+  client_name VARCHAR(100) NOT NULL,
+  package_description VARCHAR(200) NOT NULL,
+  pickup_address VARCHAR(200) NOT NULL,
+  dropoff_address VARCHAR(200) NOT NULL,
+  distance_km NUMERIC(5,2) NOT NULL DEFAULT 3.0,
+  total_fare INTEGER NOT NULL,
+  courier_earnings INTEGER NOT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'pendiente',
+  courier_name VARCHAR(100),
+  progress_pct INTEGER NOT NULL DEFAULT 0,
+  current_lat NUMERIC(9,6) NOT NULL DEFAULT 6.172600,
+  current_lng NUMERIC(9,6) NOT NULL DEFAULT -75.609600,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
