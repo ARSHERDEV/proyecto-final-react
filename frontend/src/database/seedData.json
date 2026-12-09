@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "app": "EnvíoEasy",
+    "version": "3.0",
+    "created_at": "2026-12-09T19:49:55.757Z"
+  },
+  "users": [
+    {
+      "id": 1,
+      "name": "Administrador EnvíoEasy",
+      "username": "admin",
+      "email": "admin@envioeasy.com",
+      "password": "123456",
+      "altPasswords": [
+        "123456",
+        "admin123"
+      ],
+      "role": "admin",
+      "phone": "3001112233",
+      "created_at": "2026-12-09T19:49:55.756Z"
+    },
+    {
+      "id": 2,
+      "name": "Comercio El Poblado",
+      "username": "cliente",
+      "email": "cliente@envioeasy.com",
+      "password": "123456",
+      "altPasswords": [
+        "123456",
+        "admin123"
+      ],
+      "role": "cliente",
+      "phone": "3004445566",
+      "created_at": "2026-12-09T19:49:55.757Z"
+    },
+    {
+      "id": 3,
+      "name": "Carlos Restrepo (Moto)",
+      "username": "repartidor",
+      "email": "repartidor@envioeasy.com",
+      "password": "123456",
+      "altPasswords": [
+        "123456",
+        "admin123"
+      ],
+      "role": "repartidor",
+      "phone": "3007778899",
+      "vehicle": "Yamaha FZ 2.0 - ABC12D",
+      "created_at": "2026-12-09T19:49:55.757Z"
+    },
+    {
+      "id": 4,
+      "name": "Correo",
+      "username": "correo",
+      "email": "correo@ejemplo.com",
+      "password": "123456",
+      "altPasswords": [
+        "123456",
+        "admin123"
+      ],
+      "role": "cliente",
+      "phone": "3000000000",
+      "vehicle": "",
+      "created_at": "2026-12-09T19:49:55.757Z"
+    }
+  ],
+  "shipments": [
+    {
+      "id": 1,
+      "client_id": 2,
+      "courier_id": null,
+      "origin": "Parque Lleras, El Poblado, Medellín",
+      "destination": "Parque Principal de Itagüí, Itagüí",
+      "package_description": "Caja mediana con accesorios electrónicos",
+      "recipient_name": "Laura Gómez",
+      "recipient_phone": "3112223344",
+      "distance_km": 8.4,
+      "price": 12500,
+      "courier_earnings": 10625,
+      "status": "pendiente",
+      "created_at": "2026-12-09T19:49:55.757Z"
+    },
+    {
+      "id": 2,
+      "client_id": 2,
+      "courier_id": 3,
+      "origin": "Centro Comercial Viva Envigado",
+      "destination": "Estación Industriales, Medellín",
+      "package_description": "Sobre sellado con documentos urgentes",
+      "recipient_name": "Andrés Mejía",
+      "recipient_phone": "3125556677",
+      "distance_km": 5.2,
+      "price": 9000,
+      "courier_earnings": 7650,
+      "status": "en_camino",
+      "created_at": "2026-12-09T18:49:55.757Z"
+    },
+    {
+      "id": 3,
+      "client_id": 2,
+      "courier_id": 3,
+      "origin": "Centro Comercial Mayorca, Sabaneta",
+      "destination": "Laureles Primer Parque, Medellín",
+      "package_description": "Paquete textil boutique",
+      "recipient_name": "Sofía Morales",
+      "recipient_phone": "3148889900",
+      "distance_km": 11,
+      "price": 15500,
+      "courier_earnings": 13175,
+      "status": "entregado",
+      "created_at": "2026-12-09T17:49:55.757Z"
+    }
+  ],
+  "tariffs": [
+    {
+      "id": 1,
+      "zone": "Urbana Corta (0 - 4 km)",
+      "base_price": 7500,
+      "per_km": 1200
+    },
+    {
+      "id": 2,
+      "zone": "Metropolitana Media (4 - 10 km)",
+      "base_price": 9500,
+      "per_km": 1100
+    },
+    {
+      "id": 3,
+      "zone": "Valle de Aburrá Extendida (+10 km)",
+      "base_price": 12000,
+      "per_km": 1000
+    }
+  ]
+}
